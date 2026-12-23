@@ -8,6 +8,8 @@ The lifecycle code correctly resolves an expired assignment or handoff, records 
 
 The patch reads the **committed ownership transition** rather than inferring success from a requested action or an active task. For `expire_assignment` or `expire_handoff`, it sets the structured acceptance status to `expired`, explicitly states the current owner and returns an MCP tool failure because the requested acceptance did not happen. This is a *normal domain outcome*, not a database fault. No exception is thrown inside the transaction and no expiry record is rolled back. For successful acceptances it reports `acceptance_status: accepted`; other actions retain the previous response.
 
+Scope: this patch changes only the `transfer_work` response on v0.29.1. It does not modify `start_work`, the lifecycle transaction, concurrency or the underlying ownership protocol. Before any upstream PR, rebase onto the current upstream revision and repeat the tests. It was tested in local, unlinked workspaces; Cloud-linked machines route write operations through the remote proxy (`src/cloud/proxy.ts`), so the remote service is outside scope. The existing `recordTaskTransition` still logs the requested `accept` action when telemetry is enabled; distinguishing attempts from outcome in metrics is future work.
+
 The CLI's existing MCP error handling now returns nonzero with an explanatory message. It does not expose the full structured payload for errors; the structured field is available through MCP, and CLI callers can inspect the task after failure. This is a small correction rather than a new ownership protocol.
 
 ## Reproduction

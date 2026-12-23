@@ -17,7 +17,7 @@ Date: 23 December 2026. Node v24.24.0.
 | A07 | Signed charter amendment; observe regressions | Failed check prevented closure; corrected check allowed closure | PASS |
 | A08 | Separate acknowledgment and response incidents | Both deadlines and closure, without duplicate alert | PASS |
 | A09 | Recover and return through agreed procedure | Critical incident, new assignee acceptance, supervisor recorded | PASS |
-| A10 | Nonblocking missing signature; two witnesses | Continued progress, two distinct attestations, recurrence commitment | PASS |
+| A10 | Nonblocking missed supervision; peer offers advisory only | Progress continues; two backup offers cannot close the alert; explicit human decision resolves it; a later abandonment retains backup candidates | PASS |
 | A11 | Distinguish diagnostic states and alert human | Inconclusive and no-response distinct; startup panel emitted | PASS |
 | A12 | Human rules protected | Ordinary amendment rejected; external copy cannot change internal policy | PASS |
 

@@ -16,7 +16,7 @@ Concord ya ofrece herramientas útiles para coordinar agentes: avisos de solapam
 
 El parche propuesto consulta la transición registrada: si venció una asignación o traspaso, comunica `acceptance_status: expired`, indica al propietario vigente y señala que la aceptación solicitada no se realizó, sin tratar la caducidad como avería de la base. La expiración permanece persistida; las aceptaciones válidas no cambian de comportamiento. La CLI publicada devolvía 0 en ambos casos y la CLI recompilada devuelve 1 con mensaje inequívoco, mismo propietario y registro de expiración.
 
-**Verificación:** cuatro comprobaciones MCP fallaban antes del cambio; 44 pruebas relevantes pasan después. Compilación TypeScript correcta. La suite completa presenta fallos de entorno tanto antes como después y no se reporta como aprobada.
+**Verificación:** cuatro comprobaciones MCP fallaban antes del cambio; 44 pruebas relevantes pasan después. Compilación TypeScript correcta. La suite completa conserva los mismos 64 nombres de pruebas fallidas antes y después, incluidos fallos de entorno; no se diagnosticó cada uno. No se reporta como aprobada.
 
 [Parche y reproducción](../patches/README.md) · [Experimentos originales](../experiments/) · [Prototipo y límites](../prototype/README.md)
 
