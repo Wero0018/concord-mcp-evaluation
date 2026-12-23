@@ -1,0 +1,196 @@
+diff --git a/src/tools/workflow.ts b/src/tools/workflow.ts
+index ec2b71a..0c500ac 100644
+--- a/src/tools/workflow.ts
++++ b/src/tools/workflow.ts
+@@ -843,24 +843,36 @@ export function registerWorkflowTools(
+       const workspace = selectToolWorkspace(selectWorkspace, args.workspace_id);
+       const requestMeta = parseOpenCodeRequestIdentityMetadata(extra._meta);
+       const result = handleTransferWork(repos, withActor(repos, args, requestMeta));
++      const transition = result.ownershipEvent.transition;
++      const expired =
++        args.action === 'accept' &&
++        (transition === 'expire_assignment' || transition === 'expire_handoff');
++      const text = expired
++        ? `Cannot accept ${result.task.taskId}: the ${transition === 'expire_assignment' ? 'assignment' : 'handoff'} expired. ` +
++          `Current owner: ${result.task.agentId ?? 'unassigned'}; ` +
++          `status ${result.task.status}, version ${String(result.task.version)}.`
++        : `${args.action} ${result.task.taskId}; status ${result.task.status}, ` +
++          `version ${String(result.task.version)}.`;
+       recordTaskTransition(telemetry, result.task.taskId, args.action, result.task.status);
++      // Expiry is a committed lifecycle transition, not a failed database write.
++      // Report acceptance failure only after the transition and its audit record exist.
+       onWrite?.(workspace);
+       return withSessionAdvisories(
+         {
++          ...(expired ? { isError: true } : {}),
+           content: [
+             {
+               type: 'text',
+-              text: withWorkspaceText(
+-                `${args.action} ${result.task.taskId}; status ${result.task.status}, ` +
+-                  `version ${String(result.task.version)}.`,
+-                workspace,
+-              ),
++              text: withWorkspaceText(text, workspace),
+             },
+           ],
+           structuredContent: {
+             ...workspaceStructured(workspace),
+             action: args.action,
+             ...transferFields(result),
++            ...(args.action === 'accept'
++              ? { acceptance_status: expired ? 'expired' : 'accepted' }
++              : {}),
+           },
+         },
+         repos,
+diff --git a/test/tools/workflow.test.ts b/test/tools/workflow.test.ts
+index e123c30..9a5a5a8 100644
+--- a/test/tools/workflow.test.ts
++++ b/test/tools/workflow.test.ts
+@@ -10,6 +10,8 @@ import type { AvailableUpdate } from '../../src/update-notifier.js';
+ import { resolveIdentity, type AgentIdentity } from '../../src/domain/identity.js';
+ import type { SemanticTelemetryEvent, TelemetryRecorder } from '../../src/telemetry/events.js';
+ import { PUBLIC_WORKFLOW_TOOLS } from '../../src/tools/workflow.js';
++import { handleAssignTask, handleReleaseTask } from '../../src/tools/task-lifecycle.js';
++import { handleOfferHandoff } from '../../src/tools/handoff-lifecycle.js';
+ 
+ interface Harness {
+   client: Client;
+@@ -362,6 +364,7 @@ describe('simplified workflow MCP contract', () => {
+         },
+       });
+       expect(acceptedHandoff.isError).not.toBe(true);
++      expect(acceptedHandoff.structuredContent).toMatchObject({ acceptance_status: 'accepted' });
+       expect(repos.tasks.get('TASK-A')).toMatchObject({
+         status: 'active',
+         agentId: 'codex:b',
+@@ -406,6 +409,128 @@ describe('simplified workflow MCP contract', () => {
+     }
+   });
+ 
++  it.each(['assignment', 'handoff'] as const)(
++    'reports expired %s acceptance without undoing the expiry transition',
++    async (kind) => {
++      const harness = await connect(repos);
++      try {
++        for (const [taskId, agentId] of [
++          ['TASK-EXPIRED', 'codex:owner'],
++          ['TASK-RECIPIENT', 'codex:recipient'],
++        ]) {
++          await harness.client.callTool({
++            name: 'start_work',
++            arguments: { task_id: taskId, title: taskId, kind: 'codex', agent_id: agentId },
++          });
++        }
++        const common = {
++          task_id: 'TASK-EXPIRED',
++          agent_id: 'codex:owner',
++          to_agent_id: 'codex:recipient',
++          expected_version: 1,
++        };
++        const beforeExpiry = Date.now() - 61_000;
++        if (kind === 'assignment') {
++          handleAssignTask(repos, { ...common, lease_seconds: 60 }, beforeExpiry);
++        } else {
++          handleOfferHandoff(
++            repos,
++            { ...common, what_changed: 'Offer evidence', expires_seconds: 60 },
++            beforeExpiry,
++          );
++        }
++        const result = await harness.client.callTool({
++          name: 'transfer_work',
++          arguments: {
++            task_id: 'TASK-EXPIRED',
++            action: 'accept',
++            agent_id: 'codex:recipient',
++            expected_version: 2,
++          },
++        });
++        expect(result.isError).toBe(true);
++        const message = JSON.stringify(result.content);
++        expect(message).toContain('expired');
++        expect(message).toContain('codex:owner');
++        expect(result.structuredContent).toMatchObject({
++          acceptance_status: 'expired',
++          agent_id: 'codex:owner',
++          version: 3,
++          status: 'active',
++        });
++        expect(repos.tasks.get('TASK-EXPIRED')).toMatchObject({
++          status: 'active',
++          agentId: 'codex:owner',
++          assignedAgentId: null,
++          version: 3,
++        });
++        expect(
++          repos.ownershipEvents.listByTask('TASK-EXPIRED').map((event) => event.transition),
++        ).toEqual([
++          kind === 'assignment' ? 'assign' : 'offer_handoff',
++          kind === 'assignment' ? 'expire_assignment' : 'expire_handoff',
++        ]);
++      } finally {
++        await close(harness);
++      }
++    },
++  );
++
++  it('reports an expired assignment on unowned work without inventing an owner', async () => {
++    const harness = await connect(repos);
++    try {
++      for (const [taskId, agentId] of [
++        ['TASK-UNOWNED', 'codex:owner'],
++        ['TASK-RECIPIENT', 'codex:recipient'],
++      ]) {
++        await harness.client.callTool({
++          name: 'start_work',
++          arguments: { task_id: taskId, title: taskId, kind: 'codex', agent_id: agentId },
++        });
++      }
++      handleReleaseTask(repos, {
++        task_id: 'TASK-UNOWNED',
++        agent_id: 'codex:owner',
++        expected_version: 1,
++      });
++      handleAssignTask(
++        repos,
++        {
++          task_id: 'TASK-UNOWNED',
++          agent_id: 'codex:owner',
++          to_agent_id: 'codex:recipient',
++          expected_version: 2,
++          lease_seconds: 60,
++        },
++        Date.now() - 61_000,
++      );
++      const result = await harness.client.callTool({
++        name: 'transfer_work',
++        arguments: {
++          task_id: 'TASK-UNOWNED',
++          action: 'accept',
++          agent_id: 'codex:recipient',
++          expected_version: 3,
++        },
++      });
++      expect(result.isError).toBe(true);
++      expect(result.structuredContent).toMatchObject({
++        acceptance_status: 'expired',
++        agent_id: null,
++        status: 'proposed',
++        version: 4,
++      });
++      expect(JSON.stringify(result.content)).toContain('unassigned');
++      expect(repos.tasks.get('TASK-UNOWNED')).toMatchObject({
++        agentId: null,
++        assignedAgentId: null,
++        version: 4,
++      });
++    } finally {
++      await close(harness);
++    }
++  });
++
+   it('accepts addressed assignments through start_work', async () => {
+     const harness = await connect(repos);
+     try {

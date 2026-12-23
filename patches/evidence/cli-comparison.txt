@@ -1,0 +1,4 @@
+PASS legacy assignment: exit=0, owner=shell:owner, v3, expiry persisted
+PASS legacy handoff: exit=0, owner=shell:owner, v3, expiry persisted
+PASS patched assignment: exit=1, owner=shell:owner, v3, expiry persisted
+PASS patched handoff: exit=1, owner=shell:owner, v3, expiry persisted

@@ -1,0 +1,11 @@
+Full comparison (actual command: vitest run)
+
+concord-pristine-full-suite.txt
+ Test Files  18 failed | 149 passed | 1 skipped (168)
+      Tests  64 failed | 1788 passed | 1 skipped (1853)
+
+concord-patched-final-suite.txt
+ Test Files  18 failed | 149 passed | 1 skipped (168)
+      Tests  64 failed | 1791 passed | 1 skipped (1856)
+
+Failure-name sets compared: 64 identical, 0 new, 0 removed.

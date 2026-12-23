@@ -1,0 +1,170 @@
+{
+  "schemaVersion": 1,
+  "version": 1,
+  "project": "Illustrative frontend/backend integration",
+  "authority": {
+    "owner": "project",
+    "humanRulesTakePrecedence": true,
+    "humanControlsPolicy": true,
+    "agentProposalsAllowed": true,
+    "singleCanonicalFile": true,
+    "humanRuleChangesRequireHumanApproval": true,
+    "technicalChangesRequireAffectedPartyApproval": true,
+    "trustBoundary": "cooperative local agent simulation; no claim of adversarial process isolation"
+  },
+  "humanRules": {
+    "deliverySelfAudit": {
+      "required": true,
+      "exceptionsAllowed": false,
+      "planBeforeImplementation": true,
+      "requiredDeliveryFields": [
+        "taskId",
+        "codeRevision",
+        "author",
+        "summary",
+        "testCases"
+      ],
+      "requiredTestCaseFields": [
+        "id",
+        "scenario",
+        "expected",
+        "actual",
+        "status",
+        "evidence"
+      ],
+      "allowedExecutionStatuses": [
+        "passed",
+        "failed",
+        "not_run"
+      ],
+      "requireEvidenceForExecutedCases": true,
+      "requiredAcceptanceChecksMustPass": true,
+      "independentVerificationWhenRequired": true
+    },
+    "productivity": {
+      "missingSupervisionSignatureBlocksAuthorizedWork": false,
+      "missingSignatureRaisesIncident": true,
+      "missingSignatureCountsAsApproval": false,
+      "respectHumanAndSafetyGates": true
+    },
+    "criticalIncidents": {
+      "notifyHuman": true,
+      "notifyTeam": true,
+      "retainHistory": true,
+      "deduplicate": true
+    },
+    "outcomeOrientation": {
+      "defineSuccessCriteriaBeforeWork": true,
+      "isolateProblemAndIdentifyCause": true,
+      "iterateOnFailedChecks": true,
+      "closeOnlyWhenAllRequiredCriteriaVerified": true,
+      "recordActualResultsAndRemainingBlockers": true,
+      "humanApprovedScopeAndConstraintsApply": true
+    }
+  },
+  "technicalAgreements": {
+    "methodology": "kanban (illustrative)",
+    "architecture": "frontend and backend modules (illustrative)",
+    "codingPractices": [
+      "explicit interface contracts",
+      "automated tests",
+      "code review",
+      "no unverified success claims"
+    ],
+    "interface": {
+      "revision": 1,
+      "requestField": "email",
+      "type": "string",
+      "successStatus": 200
+    },
+    "roles": {
+      "frontend": "User interface and client-side integration",
+      "backend": "API and data",
+      "qa": "Independent test evidence and review",
+      "coordination": "Dependencies and incident facilitation"
+    },
+    "integrationPhases": [
+      "agree_interface_and_acceptance",
+      "parallel_implementation",
+      "joint_integration",
+      "independent_review"
+    ]
+  },
+  "protocols": {
+    "availability": {
+      "states": [
+        "available",
+        "exclusive",
+        "collaborative"
+      ],
+      "collaborationRequiresCoordinatedWrites": true,
+      "conflictDistinctFromCollaboration": true
+    },
+    "changeAndHandoff": {
+      "sameRevisionConsent": true,
+      "requiredParties": "all affected signers; two in bilateral cases",
+      "preserveCurrentOwnerUntilCommit": true,
+      "successRequiresVerifiedPersistence": true,
+      "notifyWholeTeamOnCommit": true,
+      "observeAfterChange": true,
+      "closureRequiresResolvedIncidentsAndChecks": true,
+      "impactLevels": [
+        "local",
+        "shared",
+        "critical"
+      ]
+    },
+    "communication": {
+      "separateAcknowledgmentAndFormalReply": true,
+      "incidentOnMissedDeadline": true,
+      "routineNoticesRequireReply": false
+    },
+    "abandonment": {
+      "criticalIncidentAtThreshold": true,
+      "humanChoosesThreshold": true,
+      "agentsMaySuggestThreshold": true,
+      "recoveryRequiresNewOwnerAcceptance": true,
+      "returnRequiresBilateralReinstatement": true,
+      "rescuerSupervisesReinstatedWork": true,
+      "supervisorConformityRequired": true,
+      "onePrimaryOwnerDuringRecovery": true,
+      "continueAuthorizedWorkWhileSignaturePending": true,
+      "notifyHumanOnCriticalIncidents": true,
+      "backupOffersAreAdvisory": true,
+      "missingSupervisorConformityEscalatesToHuman": true,
+      "humanResolutionOrSupervisorEvidenceRequired": true
+    },
+    "connection": {
+      "showPanelAtWorkSessionStart": true,
+      "statusValues": [
+        "checking",
+        "ok",
+        "error",
+        "no_response",
+        "unverified"
+      ],
+      "separateAdapterHealthAndReachability": true,
+      "humanNoticeOnErrorOrCommunicationBlock": true,
+      "routineCheckingIsNonblocking": true
+    },
+    "incidentResolution": {
+      "collectiveReview": true,
+      "plannedCollaborationSeparateFromIncidents": true,
+      "requiresEvidenceOfResolution": true,
+      "displayStates": {
+        "resolved": "green",
+        "noncritical_pending": "yellow",
+        "critical_pending": "red"
+      }
+    }
+  },
+  "demoTiming": {
+    "note": "Illustrative configuration for a deterministic prototype, not mandatory user-selected defaults.",
+    "consentDeadlineSeconds": 300,
+    "acknowledgmentDeadlineSeconds": 120,
+    "formalReplyDeadlineSeconds": 600,
+    "abandonmentThresholdSeconds": 1800,
+    "observationWindowSeconds": 900,
+    "supervisionCheckpointSeconds": 300
+  }
+}

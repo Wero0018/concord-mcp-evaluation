@@ -1,0 +1,91 @@
+
+ RUN  v5.1.2 <upstream-checkout>
+
+ ❯ test/tools/workflow.test.ts (24 tests | 4 failed | 20 skipped) 218ms
+   ❯ simplified workflow MCP contract (19)
+     × uses transfer_work for handoff, release, assignment, and acceptance 101ms
+     × reports expired assignment acceptance without undoing the expiry transition 39ms
+     × reports expired handoff acceptance without undoing the expiry transition 40ms
+     × reports an expired assignment on unowned work without inventing an owner 35ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 4 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/tools/workflow.test.ts > simplified workflow MCP contract > uses transfer_work for handoff, release, assignment, and acceptance
+AssertionError: expected { action: 'accept', …(12) } to match object { acceptance_status: 'accepted' }
+(13 matching properties omitted from actual)
+
+- Expected
++ Received
+
+  {
+-   "acceptance_status": "accepted",
++   "action": "accept",
++   "agent_id": "codex:b",
++   "assigned_agent_id": null,
++   "delivery_status": "accepted",
++   "from_agent_id": "codex:a",
++   "handoff_id": 1,
++   "lease_expires_at": null,
++   "ownership_event_id": 2,
++   "status": "active",
++   "task_id": "TASK-A",
++   "to_agent_id": "codex:b",
++   "updated_at": "2026-12-23T09:55:15.619Z",
++   "version": 3,
+  }
+
+ ❯ test/tools/workflow.test.ts:367:49
+    365|       });
+    366|       expect(acceptedHandoff.isError).not.toBe(true);
+    367|       expect(acceptedHandoff.structuredContent).toMatchObject({ accept…
+       |                                                 ^
+    368|       expect(repos.tasks.get('TASK-A')).toMatchObject({
+    369|         status: 'active',
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  test/tools/workflow.test.ts > simplified workflow MCP contract > reports expired assignment acceptance without undoing the expiry transition
+ FAIL  test/tools/workflow.test.ts > simplified workflow MCP contract > reports expired handoff acceptance without undoing the expiry transition
+AssertionError: expected undefined to be true // Object.is equality
+
+- Expected:
+true
+
++ Received:
+undefined
+
+ ❯ test/tools/workflow.test.ts:451:32
+    449|           },
+    450|         });
+    451|         expect(result.isError).toBe(true);
+       |                                ^
+    452|         const message = JSON.stringify(result.content);
+    453|         expect(message).toContain('expired');
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  test/tools/workflow.test.ts > simplified workflow MCP contract > reports an expired assignment on unowned work without inventing an owner
+AssertionError: expected undefined to be true // Object.is equality
+
+- Expected:
+true
+
++ Received:
+undefined
+
+ ❯ test/tools/workflow.test.ts:503:30
+    501|         },
+    502|       });
+    503|       expect(result.isError).toBe(true);
+       |                              ^
+    504|       expect(result.structuredContent).toMatchObject({
+    505|         acceptance_status: 'expired', agent_id: null, status: 'propose…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  4 failed | 20 skipped (24)
+   Start at  03:55:14
+   Duration  1.40s (transform 56%, import 25%, tests 18%, setup 1%)
+
